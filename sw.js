@@ -4,7 +4,7 @@
  * vendored libraries (PDF.js, Mammoth.js), and dyslexic typography.
  */
 
-const CACHE_NAME = 'dyslexia-assistant-v19';
+const CACHE_NAME = 'dyslexia-assistant-v20';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -16,7 +16,6 @@ const ASSETS_TO_CACHE = [
     './css/animations.css',
     './css/accessibility.css',
     './css/fonts.css',
-    './css/ai-assistant.css',
     './fonts/OpenDyslexic-Regular.woff',
     './fonts/OpenDyslexic-Italic.woff',
     './fonts/OpenDyslexic-Bold.woff',
@@ -33,7 +32,6 @@ const ASSETS_TO_CACHE = [
     './js/storage.js',
     './js/dictionary.js',
     './js/simplifier.js',
-    './js/ai-assistant.js',
     './js/stats.js',
     './js/share.js',
     './js/profile-engine.js',
