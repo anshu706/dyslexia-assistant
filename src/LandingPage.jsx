@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import VideoReadingCheck from './components/VideoReadingCheck.jsx';
 
 const calmingTints = [
   {
@@ -842,6 +843,8 @@ function LandingPage() {
             </div>
           </div>
         </section>
+        {/* SHORT PASSAGE & VIDEO READING CHECK */}
+        <VideoReadingCheck />
       </main>
 
       {/* PLAMO FOOTER */}
@@ -862,6 +865,7 @@ function LandingPage() {
             <a href="#tints">Calming Tints</a>
             <a href="#simulator">Live Simulator</a>
             <a href="#practice">5 Core Modes</a>
+            <a href="#video-check">Video Check</a>
             <a href={getWorkspaceUrl()}>Workspace</a>
           </div>
         </div>
