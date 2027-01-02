@@ -1,5 +1,5 @@
 /* =========================================================================
-   LEXI - REAL-TIME VOICE & COGNITIVE AI ASSISTANT STYLES
+   LEXI - WORKSPACE-WIDE VOICE & COGNITIVE AI ASSISTANT STYLES
    Designed specifically for dyslexic minds: high-contrast boundaries,
    tactile Plamo architectural shadows, readable typography, and visual voice waves.
    ========================================================================= */
@@ -49,8 +49,9 @@
   color: #FFFFFF;
   font-size: 0.85rem;
   font-weight: 800;
-  box-shadow: 1px 1px 0px rgba(0,0,0,0.4);
+  box-shadow: 1px 1px 0px rgba(0, 0, 0, 0.4);
   position: relative;
+  flex-shrink: 0;
 }
 
 .lexi-live-dot {
@@ -69,9 +70,9 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  width: 400px;
+  width: 410px;
   max-width: calc(100vw - 32px);
-  height: 580px;
+  height: 600px;
   max-height: calc(100vh - 48px);
   background: var(--bg-paper, #FFFBF3);
   border: 2px solid #212121;
@@ -109,25 +110,25 @@
 .lexi-header-title {
   font-size: 0.95rem;
   font-weight: 800;
-  color: var(--text-main, #212121);
+  color: #212121;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
 .lexi-header-badge {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   background: #E2D2B3;
   color: #212121;
   padding: 2px 6px;
   border-radius: 4px;
-  border: 1px solid rgba(33,33,33,0.3);
+  border: 1px solid rgba(33, 33, 33, 0.3);
 }
 
 .lexi-header-subtitle {
-  font-size: 0.75rem;
-  color: var(--text-muted, #69665F);
+  font-size: 0.74rem;
+  color: #57534E;
 }
 
 .lexi-header-actions {
@@ -146,14 +147,14 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--text-main, #212121);
+  color: #212121;
   font-size: 0.9rem;
   transition: background 0.15s, border-color 0.15s;
 }
 
 .lexi-icon-btn:hover {
-  background: rgba(0,0,0,0.06);
-  border-color: rgba(33,33,33,0.2);
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(33, 33, 33, 0.2);
 }
 
 .lexi-icon-btn.active {
@@ -170,9 +171,9 @@
   gap: 4px;
   padding: 8px 16px;
   background: #FDF8F0;
-  border-bottom: 1px solid rgba(33,33,33,0.15);
+  border-bottom: 1px solid rgba(33, 33, 33, 0.15);
   font-size: 0.8rem;
-  color: #EC633D;
+  color: #C2410C;
   font-weight: 700;
 }
 
@@ -204,7 +205,7 @@
   gap: 6px;
   padding: 8px 12px;
   background: #FAF6EE;
-  border-bottom: 1px solid rgba(33,33,33,0.1);
+  border-bottom: 1px solid rgba(33, 33, 33, 0.1);
   overflow-x: auto;
   white-space: nowrap;
   flex-shrink: 0;
@@ -216,7 +217,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   background: #FFFBF3;
-  color: var(--text-main, #212121);
+  color: #212121;
   border: 1px solid #9C9C9C;
   border-radius: 999px;
   cursor: pointer;
@@ -244,7 +245,7 @@
 .lexi-message {
   display: flex;
   flex-direction: column;
-  max-width: 88%;
+  max-width: 90%;
   animation: lexiFadeIn 0.2s ease-out;
 }
 
@@ -279,7 +280,7 @@
 
 .lexi-message.assistant .lexi-bubble {
   background: #FAF6EE;
-  color: var(--text-main, #212121);
+  color: #212121;
   border: 1.5px solid #212121;
   border-bottom-left-radius: 2px;
   box-shadow: 2px 2px 0px rgba(33, 33, 33, 0.4);
@@ -301,9 +302,31 @@
   margin-bottom: 3px;
 }
 
+/* Executed Workspace Action Badges */
+.lexi-actions-executed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.lexi-executed-pill {
+  background: #DCFCE7;
+  color: #166534;
+  border: 1px solid #16A34A;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
 /* Action buttons on assistant message */
 .lexi-msg-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 5px;
   font-size: 0.72rem;
@@ -311,11 +334,11 @@
 
 .lexi-action-pill {
   background: #FAF6EE;
-  border: 1px solid rgba(33,33,33,0.3);
+  border: 1px solid rgba(33, 33, 33, 0.3);
   border-radius: 4px;
   padding: 2px 7px;
   cursor: pointer;
-  color: var(--text-main, #212121);
+  color: #212121;
   font-size: 0.72rem;
   font-weight: 600;
   display: inline-flex;
@@ -381,7 +404,7 @@
   border: 2px solid #212121;
   border-radius: 6px;
   background: #FFFBF3;
-  color: var(--text-main, #212121);
+  color: #212121;
   font-family: inherit;
   font-size: 0.88rem;
   outline: none;
@@ -427,6 +450,7 @@
   right: 0;
   bottom: 0;
   background: #FFFBF3;
+  color: #212121;
   z-index: 10;
   padding: 18px;
   display: flex;

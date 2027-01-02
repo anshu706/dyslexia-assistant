@@ -15,6 +15,7 @@ const ASSETS_TO_CACHE = [
     './css/styles.css',
     './css/animations.css',
     './css/accessibility.css',
+    './css/ai-assistant.css',
     './css/fonts.css',
     './fonts/OpenDyslexic-Regular.woff',
     './fonts/OpenDyslexic-Italic.woff',
@@ -42,7 +43,8 @@ const ASSETS_TO_CACHE = [
     './js/reader.js',
     './js/speech.js',
     './js/editor.js',
-    './js/flashcards.js'
+    './js/flashcards.js',
+    './js/ai-assistant.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -152,7 +152,7 @@ By the end of the summer, Colin stood tall and strong, his father returned from 
 
     // Custom event from app.js (paste or empty-state upload)
     document.addEventListener('da:loadText', e => {
-        if (e.detail?.text) renderText(e.detail.text, 'Pasted Text');
+        if (e.detail?.text) renderText(e.detail.text, e.detail.title || 'Pasted Text');
         switchToReaderToolbar();
     });
 

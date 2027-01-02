@@ -223,6 +223,16 @@ document.addEventListener('DOMContentLoaded', () => {
         document.dispatchEvent(new CustomEvent('da:settingsChanged', { detail: settings }));
     }
 
+    window.DA_loadSettings = loadSettings;
+    window.DA_applySettings = function(patch) {
+        const current = window.DA_SETTINGS || loadSettings();
+        const merged = { ...current, ...(patch && typeof patch === 'object' ? patch : {}) };
+        saveSettings(merged);
+        applySettings(merged);
+        populateSettingsUI(merged);
+        return merged;
+    };
+
     // Connect toolbar Word Tracking Box button
     const toolWordBox = document.getElementById('tool-word-box');
     if (toolWordBox) {
