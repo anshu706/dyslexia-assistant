@@ -13,7 +13,9 @@
  * /app/*), giving the project a single unified URL space.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { hydrateLocalProgress } from './AuthPage.jsx';
 
 // ─── CSS files the workspace needs ───────────────────────────────────────────
 const WORKSPACE_CSS = [
@@ -38,8 +40,10 @@ const WORKSPACE_SCRIPTS = [
   '/js/stats.js',
   '/js/share.js',
   '/js/profile-engine.js',
+  '/js/auth-sync.js',
   '/js/quiz.js',
   '/js/app.js',
+  '/js/workspace-features.js',
   '/js/reader.js',
   '/js/speech.js',
   '/js/editor.js',
@@ -152,6 +156,11 @@ const WORKSPACE_HTML = `
           </svg>
           <span>Settings</span>
         </button>
+        <div class="sidebar-user-card" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;margin-top:6px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.68rem;width:100%;text-align:center;">
+          <div id="sidebar-user-name" style="font-weight:700;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Signed In</div>
+          <div id="sync-status-label" style="opacity:0.75;font-size:0.64rem;">Saved</div>
+          <button type="button" id="btn-sign-out" class="nav-btn" style="padding:4px 4px;font-size:0.65rem;color:#fca5a5;" title="Save progress and sign out">Sign Out</button>
+        </div>
       </div>
     </aside>
 
@@ -799,7 +808,7 @@ const WORKSPACE_HTML = `
           <span id="quiz-progress-text">Question 1 of 10</span>
           <span style="font-weight:500;font-size:0.8rem;color:#4B5563;">Keys 1–4 or Arrows · Esc to skip</span>
         </div>
-        <div class="quiz-progress-track" aria-hidden="true">
+        <div class="quiz-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" aria-label="Personalization quiz progress">
           <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
         </div>
       </div>
@@ -818,10 +827,47 @@ const WORKSPACE_HTML = `
 export default function WorkspaceApp() {
   const containerRef = useRef(null);
   const scriptsLoadedRef = useRef(false);
+  const navigate = useNavigate();
+  const [authReady, setAuthReady] = useState(false);
+
+  // Guard workspace behind authentication & hydrate saved user progress from DB
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        if (!data?.user) {
+          navigate('/login', { replace: true });
+          return;
+        }
+        window.DA_USER = data.user;
+        hydrateLocalProgress(data.progress);
+        setAuthReady(true);
+      })
+      .catch(() => {
+        if (active) navigate('/login', { replace: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
 
   useEffect(() => {
+    if (!authReady) return;
     // Add app-body class to document body (removed on unmount)
     document.body.classList.add('app-body');
+    // Gate workspace immediately so there is no flash before the onboarding quiz renders
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const forceQuiz = params.get('quiz') === '1';
+      const dismissed =
+        window.localStorage.getItem('da_quiz_completed') === 'true' ||
+        window.localStorage.getItem('da_quiz_skipped') === 'true';
+      if (forceQuiz || !dismissed) {
+        document.body.classList.add('quiz-gate-active');
+      }
+    } catch { /* ignore */ }
     // Update title
     document.title = 'Dyslexia Assistant | Workspace';
 
@@ -834,6 +880,12 @@ export default function WorkspaceApp() {
         scriptsLoadedRef.current = true;
         try {
           await loadScriptsInOrder(WORKSPACE_SCRIPTS);
+          // Notify legacy DOMContentLoaded-based scripts that workspace DOM is ready
+          document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true, cancelable: true }));
+          if (window.DA_USER?.name) {
+            const nameEl = document.getElementById('sidebar-user-name');
+            if (nameEl) nameEl.textContent = window.DA_USER.name;
+          }
         } catch (err) {
           console.warn('[WorkspaceApp] Script load error:', err);
         }
@@ -842,15 +894,40 @@ export default function WorkspaceApp() {
         if (typeof window.__DA_reinit === 'function') {
           window.__DA_reinit();
         }
+        if (window.DA_Quiz) {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('quiz') === '1' || !window.DA_Quiz.isQuizDismissedOrCompleted()) {
+            window.DA_Quiz.openQuiz({ silent: true });
+          }
+        }
       }
     });
 
     return () => {
       // Cleanup: restore body class and title when navigating away
-      document.body.classList.remove('app-body');
+      document.body.classList.remove('app-body', 'quiz-gate-active');
       document.title = 'Dyslexia Assistant | The Agentic Reading Workspace';
     };
-  }, []);
+  }, [authReady]);
+
+  if (!authReady) {
+    return (
+      <main
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#FAF6EE',
+          color: '#1F2937',
+          fontFamily: "'Lexend', system-ui, sans-serif",
+          fontWeight: 700,
+        }}
+      >
+        Loading your personalized workspace…
+      </main>
+    );
+  }
 
   return (
     <div

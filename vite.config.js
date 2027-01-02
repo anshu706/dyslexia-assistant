@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import fs from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { serverAuthAndProgressPlugin } from './server/viteAuthPlugin.js';
 
 /**
  * serverSideAiProxy — keeps the AI API key strictly on the server side.
@@ -136,7 +137,7 @@ export default defineConfig(({ mode }) => {
   return {
   // Use '/' (absolute) so React Router and all asset paths resolve correctly
   base: '/',
-  plugins: [react(), copyStaticDirs(), serverSideAiProxy(env)],
+  plugins: [react(), copyStaticDirs(), serverSideAiProxy(env), serverAuthAndProgressPlugin(env)],
   server: {
     port: 5173,
     strictPort: false,

@@ -243,13 +243,43 @@ function LandingPage() {
     };
   }, []);
 
-  const getWorkspaceUrl = (view = '', isTts = false) => {
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then((res) => {
+        if (active) setIsSignedIn(res.ok);
+      })
+      .catch(() => {
+        if (active) setIsSignedIn(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLandingLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch { /* ignore */ }
+    setIsSignedIn(false);
+    try {
+      window.localStorage.removeItem('da_quiz_completed');
+      window.localStorage.removeItem('da_quiz_skipped');
+    } catch { /* ignore */ }
+  };
+
+  const getWorkspaceUrl = (view = '', isTts = false, forceQuiz = false) => {
     const tintParam = activeTint.id === 'sage' ? 'mint' : activeTint.id === 'default' ? 'dark' : activeTint.id;
     const params = new URLSearchParams();
     if (view) params.set('view', view);
     if (tintParam) params.set('tint', tintParam);
     if (isTts) params.set('tts', '1');
-    return `/app?${params.toString()}`;
+    if (forceQuiz) params.set('quiz', '1');
+    const appPath = params.toString() ? `/app?${params.toString()}` : '/app';
+    if (isSignedIn) return appPath;
+    return `/login?next=${encodeURIComponent(appPath)}`;
   };
 
   const sampleWords = [
@@ -377,7 +407,33 @@ function LandingPage() {
                   ⬇ Install App
                 </button>
               )}
-              <PlamoButton href={getWorkspaceUrl()} label="Open Workspace" variant="primary" />
+              {isSignedIn ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleLandingLogout}
+                    style={{
+                      padding: '8px 12px',
+                      fontSize: '0.84rem',
+                      fontWeight: 700,
+                      borderRadius: '6px',
+                      border: '1.5px solid #212121',
+                      background: '#FFFBF3',
+                      color: '#212121',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Sign Out
+                  </button>
+                  <PlamoButton href="/app" label="Open Workspace" variant="primary" />
+                </>
+              ) : (
+                <>
+                  <PlamoButton href="/login" label="Sign In" variant="secondary" />
+                  <PlamoButton href="/signup" label="Sign Up" variant="primary" />
+                </>
+              )}
             </div>
           </nav>
         </div>
@@ -403,7 +459,20 @@ function LandingPage() {
             </p>
 
             <div className="hero-actions">
-              <PlamoButton href={getWorkspaceUrl()} label="Launch Workspace" variant="primary" />
+              <PlamoButton href={isSignedIn ? '/app' : '/signup'} label={isSignedIn ? 'Open Workspace' : 'Sign Up & Take Quiz'} variant="primary" />
+              {isSignedIn ? (
+                <button
+                  type="button"
+                  onClick={handleLandingLogout}
+                  className="plamo-btn-secondary"
+                >
+                  <span>Sign Out</span>
+                </button>
+              ) : (
+                <a href="/login" className="plamo-btn-secondary">
+                  <span>Sign In</span>
+                </a>
+              )}
               <a href="#simulator" className="plamo-btn-secondary">
                 <span>Try Live Simulator ↓</span>
               </a>

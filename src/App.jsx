@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './LandingPage.jsx';
 import WorkspaceApp from './pages/WorkspaceApp.jsx';
+import AuthPage from './pages/AuthPage.jsx';
 
 export default function App() {
   return (
@@ -8,6 +9,10 @@ export default function App() {
       <Routes>
         {/* Landing Page */}
         <Route path="/" element={<LandingPage />} />
+
+        {/* Auth Pages */}
+        <Route path="/login" element={<AuthPage defaultMode="login" />} />
+        <Route path="/signup" element={<AuthPage defaultMode="signup" />} />
 
         {/* Workspace — all /app sub-paths land here; view switching is internal */}
         <Route path="/app" element={<WorkspaceApp />} />

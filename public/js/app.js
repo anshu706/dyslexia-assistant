@@ -3,7 +3,9 @@
  * Handles view routing, settings modal, toast notifications, keyboard shortcuts.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+function initDyslexiaApp() {
+    if (window.__DA_APP_INITIALIZED) return;
+    window.__DA_APP_INITIALIZED = true;
 
     // =========================================================================
     // VIEW ROUTING
@@ -21,21 +23,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         viewPanels.forEach(panel => {
-            panel.classList.remove('active');
-            panel.hidden = true;
-            if (panel.id === `view-${viewId}`) {
-                panel.classList.add('active');
-                panel.hidden = false;
-            }
+            const isTarget = panel.id === `view-${viewId}` || panel.id === `panel-${viewId}`;
+            panel.classList.toggle('active', isTarget);
+            panel.classList.toggle('hidden', !isTarget);
+            panel.hidden = !isTarget;
         });
 
-        // Contextual toolbar visibility
+        // Contextual toolbar visibility (supports both legacy app.html and React WorkspaceApp.jsx)
         const readerTools = document.querySelector('.reader-tools');
-        const ttsTools = document.querySelector('.tts-tools');
-        if (viewId === 'reader') {
-            readerTools.style.display = 'flex';
-        } else {
-            readerTools.style.display = 'none';
+        if (readerTools) {
+            readerTools.style.display = viewId === 'reader' ? 'flex' : 'none';
+        }
+        const writerTools = document.getElementById('writer-tools');
+        const flashcardTools = document.getElementById('flashcard-tools');
+        const readerToolsById = document.getElementById('reader-tools');
+        if (readerToolsById) readerToolsById.classList.toggle('hidden', viewId !== 'reader');
+        if (writerTools) writerTools.classList.toggle('hidden', viewId !== 'writer');
+        if (flashcardTools) flashcardTools.classList.toggle('hidden', viewId !== 'flashcards');
+
+        const viewLabel = document.getElementById('current-view-label');
+        if (viewLabel) {
+            const labels = { reader: 'Reader Mode', writer: 'Writer Mode', flashcards: 'Flashcards' };
+            viewLabel.textContent = labels[viewId] || 'Reader Mode';
         }
     }
 
@@ -86,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================================
     // SETTINGS MODAL
     // =========================================================================
-    const settingsBtn = document.getElementById('toggle-settings');
+    const settingsBtn = document.getElementById('toggle-settings') || document.getElementById('btn-settings');
     const settingsModal = document.getElementById('settings-modal');
     const closeSettingsBtn = document.getElementById('close-settings-modal');
     const saveSettingsBtn = document.getElementById('btn-save-settings');
@@ -142,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function applySettings(settings) {
         const readerContent = document.getElementById('reader-content');
-        const writerEditor = document.getElementById('writer-editor');
+        const writerEditor = document.getElementById('writer-editor') || document.getElementById('editor-content');
 
         // Font family
         const fontMap = {
@@ -176,20 +185,19 @@ document.addEventListener('DOMContentLoaded', () => {
             writerEditor.style.wordSpacing = wsVal;
         }
 
-        // Tint overlay
-        if (readerContent) {
-            readerContent.className = readerContent.className.replace(/tint-\S+/g, '').trim();
+        // Tint overlay (apply to reader-content, reader-container, and writer-container)
+        const tintTargets = [
+            readerContent,
+            document.querySelector('.reader-container'),
+            document.querySelector('.writer-container')
+        ];
+        tintTargets.forEach(el => {
+            if (!el) return;
+            el.className = el.className.replace(/\btint-\S+/g, '').trim();
             if (settings.tintOverlay !== 'none') {
-                readerContent.classList.add(`tint-${settings.tintOverlay}`);
+                el.classList.add(`tint-${settings.tintOverlay}`);
             }
-        }
-        const writerContainer = document.querySelector('.writer-container');
-        if (writerContainer) {
-            writerContainer.className = writerContainer.className.replace(/tint-\S+/g, '').trim();
-            if (settings.tintOverlay !== 'none') {
-                writerContainer.classList.add(`tint-${settings.tintOverlay}`);
-            }
-        }
+        });
         document.querySelectorAll('.swatch-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.tint === settings.tintOverlay);
         });
@@ -222,6 +230,16 @@ document.addEventListener('DOMContentLoaded', () => {
         window.DA_SETTINGS = settings;
         document.dispatchEvent(new CustomEvent('da:settingsChanged', { detail: settings }));
     }
+
+    window.DA_loadSettings = loadSettings;
+    window.DA_applySettings = function(patch) {
+        const current = window.DA_SETTINGS || loadSettings();
+        const merged = { ...current, ...(patch && typeof patch === 'object' ? patch : {}) };
+        saveSettings(merged);
+        applySettings(merged);
+        populateSettingsUI(merged);
+        return merged;
+    };
 
     // Connect toolbar Word Tracking Box button
     const toolWordBox = document.getElementById('tool-word-box');
@@ -337,7 +355,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const paramTint = urlParams.get('tint');
     const paramTts = urlParams.get('tts');
 
-    if (paramTint) {
+    // Only apply URL tint if user hasn't already completed the personalization quiz
+    let quizCompleted = false;
+    try {
+        quizCompleted = localStorage.getItem('da_quiz_completed') === 'true';
+    } catch { /* ignore */ }
+
+    if (paramTint && !quizCompleted) {
         const validTints = ['dark', 'cream', 'peach', 'mint', 'sage', 'blue', 'lavender', 'rose', 'amber'];
         const resolvedTint = paramTint === 'sage' ? 'mint' : paramTint;
         if (validTints.includes(resolvedTint)) {
@@ -483,4 +507,254 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-});
+    // Wire WorkspaceApp toolbar controls (Upload, Paste, Font, Size, Spacing, Overlay, Line Height)
+    const btnUpload = document.getElementById('btn-upload');
+    const fileInputHidden = document.getElementById('file-input');
+    if (btnUpload && fileInputHidden) {
+        btnUpload.addEventListener('click', () => fileInputHidden.click());
+    }
+    const btnPasteToolbar = document.getElementById('btn-paste');
+    if (btnPasteToolbar) {
+        btnPasteToolbar.addEventListener('click', openPasteModal);
+    }
+
+    const fontSelectEl = document.getElementById('font-select');
+    if (fontSelectEl) {
+        fontSelectEl.addEventListener('change', () => {
+            const map = { OpenDyslexic: 'OpenDyslexic', Lexend: 'Lexend', RansomNote: 'Ransom', Arial: 'System', Verdana: 'Comic', Georgia: 'System' };
+            window.DA_applySettings({ fontFamily: map[fontSelectEl.value] || 'OpenDyslexic' });
+        });
+    }
+    const fontSizeSelectEl = document.getElementById('font-size-select');
+    if (fontSizeSelectEl) {
+        fontSizeSelectEl.addEventListener('change', () => {
+            window.DA_applySettings({ fontSize: `${fontSizeSelectEl.value}px` });
+        });
+    }
+    const spacingSelectEl = document.getElementById('spacing-select');
+    if (spacingSelectEl) {
+        spacingSelectEl.addEventListener('change', () => {
+            window.DA_applySettings({ letterSpacing: spacingSelectEl.value !== '0' });
+        });
+    }
+    const colorOverlaySelectEl = document.getElementById('color-overlay-select');
+    if (colorOverlaySelectEl) {
+        colorOverlaySelectEl.addEventListener('change', () => {
+            const val = colorOverlaySelectEl.value === 'sage' ? 'mint' : colorOverlaySelectEl.value;
+            window.DA_applySettings({ tintOverlay: val });
+        });
+    }
+    const lineHeightSelectEl = document.getElementById('line-height-select');
+    if (lineHeightSelectEl) {
+        lineHeightSelectEl.addEventListener('change', () => {
+            window.DA_applySettings({ lineHeight: lineHeightSelectEl.value });
+        });
+    }
+
+    // =========================================================================
+    // FLASHCARD VAULT CONTROLLER (for React WorkspaceApp.jsx DOM IDs)
+    // =========================================================================
+    const fcGrid = document.getElementById('fc-grid');
+    if (fcGrid && !document.getElementById('fc-add')) {
+        const fcDeckInfo = document.getElementById('fc-deck-info');
+        const fcEmptyState = document.getElementById('fc-empty-state');
+        const fcFilter = document.getElementById('fc-filter');
+        const addCardModal = document.getElementById('add-card-modal');
+        const btnAddCard = document.getElementById('btn-add-card');
+        const closeAddCard = document.getElementById('close-add-card-modal');
+        const cancelAddCard = document.getElementById('cancel-add-card-btn');
+        const submitAddCard = document.getElementById('submit-add-card-btn');
+        const newFrontInput = document.getElementById('new-card-front');
+        const newBackInput = document.getElementById('new-card-back');
+        const newCatInput = document.getElementById('new-card-category');
+        const btnResetSrs = document.getElementById('btn-reset-srs');
+        const btnExportCards = document.getElementById('btn-export-cards');
+
+        const readDeck = () => {
+            try {
+                const a = JSON.parse(localStorage.getItem('da_flashcards') || '[]');
+                if (Array.isArray(a) && a.length > 0) return a;
+                const b = JSON.parse(localStorage.getItem('dyslexia_flashcards') || '[]');
+                return Array.isArray(b) ? b : [];
+            } catch {
+                return [];
+            }
+        };
+
+        let deck = readDeck();
+        const saveDeck = () => {
+            try {
+                localStorage.setItem('da_flashcards', JSON.stringify(deck));
+                localStorage.setItem('dyslexia_flashcards', JSON.stringify(deck));
+            } catch { /* ignore */ }
+            window.DA_AuthSync?.scheduleSync?.();
+        };
+
+        window.DA_getFlashcards = () => deck.slice();
+
+        const renderDeck = () => {
+            const filterVal = fcFilter?.value || 'all';
+            const visible = deck.filter((c) => {
+                const lvl = Number(c.srsLevel || 0);
+                if (filterVal === 'new') return lvl === 0;
+                if (filterVal === 'learning') return lvl >= 1 && lvl <= 2;
+                if (filterVal === 'review') return lvl >= 3;
+                return true;
+            });
+
+            if (fcDeckInfo) {
+                fcDeckInfo.textContent = `${deck.length} ${deck.length === 1 ? 'card' : 'cards'} · Spaced repetition active`;
+            }
+            fcGrid.innerHTML = '';
+
+            if (visible.length === 0) {
+                fcEmptyState?.classList.remove('hidden');
+                return;
+            }
+            fcEmptyState?.classList.add('hidden');
+
+            visible.forEach((card) => {
+                const idx = deck.indexOf(card);
+                const el = document.createElement('div');
+                el.className = 'fc-vault-card';
+                el.setAttribute('role', 'button');
+                el.setAttribute('tabindex', '0');
+                el.setAttribute('aria-label', `Flashcard: ${card.front}. Click to flip.`);
+
+                let flipped = false;
+                const badge = document.createElement('span');
+                badge.className = 'fc-card-label';
+                badge.textContent = card.category || 'FRONT';
+
+                const text = document.createElement('p');
+                text.className = 'fc-vault-text';
+                text.textContent = card.front;
+
+                const footer = document.createElement('div');
+                footer.className = 'fc-vault-footer';
+                const hint = document.createElement('span');
+                hint.textContent = 'Click to flip';
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'fc-vault-del';
+                delBtn.textContent = 'Delete';
+                delBtn.setAttribute('aria-label', `Delete card ${card.front}`);
+                delBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    deck.splice(idx, 1);
+                    saveDeck();
+                    renderDeck();
+                    window.showToast?.('Card removed', '🗑');
+                });
+                footer.appendChild(hint);
+                footer.appendChild(delBtn);
+
+                const toggleFlip = () => {
+                    flipped = !flipped;
+                    badge.textContent = flipped ? 'BACK' : (card.category || 'FRONT');
+                    text.textContent = flipped ? card.back : card.front;
+                    hint.textContent = flipped ? 'Click to see front' : 'Click to flip';
+                    el.classList.toggle('is-flipped', flipped);
+                };
+                el.addEventListener('click', toggleFlip);
+                el.addEventListener('keydown', (ev) => {
+                    if (ev.key === 'Enter' || ev.key === ' ') {
+                        ev.preventDefault();
+                        toggleFlip();
+                    }
+                });
+
+                el.appendChild(badge);
+                el.appendChild(text);
+                el.appendChild(footer);
+                fcGrid.appendChild(el);
+            });
+        };
+
+        const addCardToDeck = (front, back, category = 'Practice') => {
+            const f = String(front || '').trim();
+            const b = String(back || '').trim();
+            if (!f || !b) return false;
+            if (deck.some((c) => String(c.front || '').toLowerCase() === f.toLowerCase())) {
+                return false;
+            }
+            deck.unshift({
+                id: `fc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                front: f,
+                back: b,
+                category: String(category || 'Practice').trim() || 'Practice',
+                srsLevel: 0,
+                nextReview: Date.now()
+            });
+            saveDeck();
+            renderDeck();
+            return true;
+        };
+
+        window.addEventListener('add-flashcard', (e) => {
+            const d = e?.detail;
+            if (d && d.front && d.back) {
+                addCardToDeck(d.front, d.back, d.category || 'Focus Pair');
+            }
+        });
+
+        const openAddModal = () => {
+            if (!addCardModal) return;
+            addCardModal.classList.remove('hidden');
+            newFrontInput?.focus();
+        };
+        const closeAddModal = () => addCardModal?.classList.add('hidden');
+
+        btnAddCard?.addEventListener('click', openAddModal);
+        closeAddCard?.addEventListener('click', closeAddModal);
+        cancelAddCard?.addEventListener('click', closeAddModal);
+        submitAddCard?.addEventListener('click', () => {
+            const added = addCardToDeck(newFrontInput?.value, newBackInput?.value, newCatInput?.value);
+            if (!added) {
+                window.showToast?.('Please enter both front and back text.', '⚠');
+                return;
+            }
+            if (newFrontInput) newFrontInput.value = '';
+            if (newBackInput) newBackInput.value = '';
+            if (newCatInput) newCatInput.value = '';
+            closeAddModal();
+            window.showToast?.('Flashcard added!', '🃏');
+        });
+        fcFilter?.addEventListener('change', renderDeck);
+        btnResetSrs?.addEventListener('click', () => {
+            deck = deck.map((c) => ({ ...c, srsLevel: 0, nextReview: Date.now() }));
+            saveDeck();
+            renderDeck();
+            window.showToast?.('Review schedule reset.', '↺');
+        });
+        btnExportCards?.addEventListener('click', () => {
+            const csv = ['front,back,category']
+                .concat(deck.map((c) => `"${String(c.front).replace(/"/g, '""')}","${String(c.back).replace(/"/g, '""')}","${String(c.category || '').replace(/"/g, '""')}"`))
+                .join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dyslexia-flashcards.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // If user has quiz confusions & empty deck, seed helpful starter cards immediately
+        if (deck.length === 0 && window.DA_Profile?.seedTargetedFlashcards) {
+            window.DA_Profile.seedTargetedFlashcards();
+        }
+        renderDeck();
+    }
+}
+
+window.__DA_reinit = () => {
+    window.__DA_APP_INITIALIZED = false;
+    initDyslexiaApp();
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDyslexiaApp);
+} else {
+    initDyslexiaApp();
+}

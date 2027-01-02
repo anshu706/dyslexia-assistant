@@ -367,6 +367,7 @@
         state.isOpen = true;
         modal.classList.remove('hidden');
         modal.setAttribute('aria-hidden', 'false');
+        root.document?.body?.classList?.add('quiz-gate-active');
         renderStep();
         if (!options.silent) {
             root.showToast?.('Personalize your reading space — skip anytime!', '✨');
@@ -380,6 +381,7 @@
             modal.classList.add('hidden');
             modal.setAttribute('aria-hidden', 'true');
         }
+        root.document?.body?.classList?.remove('quiz-gate-active');
         state.isOpen = false;
         if (skipped) {
             markSkipped();
@@ -406,13 +408,92 @@
         }
     }
 
+    function syncWorkspaceControls(vp) {
+        const doc = root.document;
+        if (!doc || !vp) return;
+
+        const fontMap = {
+            OpenDyslexic: "'OpenDyslexic', Arial, sans-serif",
+            Lexend: "'Lexend', sans-serif",
+            Comic: "'Comic Sans MS', 'Comic Sans', cursive",
+            Ransom: "'Ransom Note', 'OpenDyslexic', sans-serif",
+            System: 'system-ui, -apple-system, sans-serif'
+        };
+        const chosenFont = fontMap[vp.fontFamily] || fontMap.OpenDyslexic;
+        const lsVal = vp.letterSpacing ? '0.08em' : 'normal';
+        const wsVal = vp.letterSpacing ? '0.18em' : 'normal';
+
+        ['reader-content', 'writer-editor', 'editor-content'].forEach((id) => {
+            const el = doc.getElementById(id);
+            if (!el) return;
+            el.style.fontFamily = chosenFont;
+            if (vp.fontSize) el.style.fontSize = vp.fontSize;
+            if (vp.lineHeight) el.style.lineHeight = vp.lineHeight;
+            el.style.letterSpacing = lsVal;
+            el.style.wordSpacing = wsVal;
+        });
+
+        const tintClass = vp.tintOverlay && vp.tintOverlay !== 'none' ? `tint-${vp.tintOverlay}` : '';
+        [
+            doc.getElementById('reader-content'),
+            doc.querySelector?.('.reader-container'),
+            doc.querySelector?.('.writer-container')
+        ].forEach((el) => {
+            if (!el || !el.className) return;
+            el.className = el.className.replace(/\btint-\S+/g, '').trim();
+            if (tintClass) el.classList.add(tintClass);
+        });
+
+        const fontSelect = doc.getElementById('font-select');
+        if (fontSelect) {
+            const selectValMap = {
+                OpenDyslexic: 'OpenDyslexic',
+                Lexend: 'Lexend',
+                Ransom: 'RansomNote',
+                System: 'Arial',
+                Comic: 'Verdana'
+            };
+            const mapped = selectValMap[vp.fontFamily] || 'OpenDyslexic';
+            fontSelect.value = mapped;
+        }
+        const sizeSelect = doc.getElementById('font-size-select');
+        if (sizeSelect && vp.fontSize) {
+            sizeSelect.value = String(vp.fontSize).replace('px', '');
+        }
+        const spacingSelect = doc.getElementById('spacing-select');
+        if (spacingSelect) {
+            spacingSelect.value = vp.letterSpacing ? '2' : '0';
+        }
+        const overlaySelect = doc.getElementById('color-overlay-select');
+        if (overlaySelect && vp.tintOverlay) {
+            overlaySelect.value = vp.tintOverlay === 'mint' ? 'sage' : vp.tintOverlay;
+        }
+        const lineHeightSelect = doc.getElementById('line-height-select');
+        if (lineHeightSelect && vp.lineHeight) {
+            lineHeightSelect.value = String(vp.lineHeight);
+        }
+        const bionicBtn = doc.getElementById('btn-bionic');
+        if (bionicBtn) {
+            bionicBtn.classList.toggle('active', Boolean(vp.bionicReading));
+            bionicBtn.setAttribute('aria-pressed', String(Boolean(vp.bionicReading)));
+        }
+        const wordBoxBtn = doc.getElementById('btn-word-box');
+        if (wordBoxBtn && vp.wordFocusBox !== undefined) {
+            wordBoxBtn.classList.toggle('active', Boolean(vp.wordFocusBox));
+        }
+    }
+
     function applyAndFinish(result) {
         markCompleted();
 
         if (root.DA_Profile) {
+            const summary = `Font: ${result.visualPreferences.fontFamily}, Tint: ${result.visualPreferences.tintOverlay}, View: ${result.targetView}`;
             root.DA_Profile.updateProfile({
                 visualPreferences: result.visualPreferences,
-                letterConfusions: result.letterConfusions
+                letterConfusions: result.letterConfusions,
+                quizCompleted: true,
+                quizCompletedAt: result.completedAt,
+                quizSummary: summary
             });
             root.DA_Profile.applyAdaptationsToWorkspace({ seedFlashcards: true });
         }
@@ -420,6 +501,7 @@
         if (typeof root.DA_applySettings === 'function') {
             root.DA_applySettings(result.visualPreferences);
         }
+        syncWorkspaceControls(result.visualPreferences);
 
         closeQuiz(false);
 
@@ -427,10 +509,22 @@
             root.DA_switchView(result.targetView);
         }
         if (result.startSpeech) {
-            root.document?.getElementById('btn-tts-play')?.click();
+            (root.document?.getElementById('btn-tts-play') || root.document?.getElementById('tts-play'))?.click();
         }
 
-        root.showToast?.('Your personalized workspace is ready!', '🎉');
+        const vp = result.visualPreferences;
+        // Clear one-time ?quiz=1 / ?tint= query params so refreshing keeps personalized settings
+        try {
+            if (root.history?.replaceState && root.location) {
+                const url = new URL(root.location.href);
+                if (url.searchParams.has('quiz') || url.searchParams.has('tint')) {
+                    url.searchParams.delete('quiz');
+                    url.searchParams.delete('tint');
+                    root.history.replaceState({}, '', url.pathname + url.search + url.hash);
+                }
+            }
+        } catch { /* ignore */ }
+        root.showToast?.(`Personalized: ${vp.fontFamily} · ${vp.tintOverlay} · ${result.targetView}`, '🎉');
     }
 
     function renderStep() {
@@ -446,7 +540,10 @@
         const stepNum = state.index + 1;
         const pct = Math.round((stepNum / QUIZ_QUESTIONS.length) * 100);
         if (progressText) progressText.textContent = `Question ${stepNum} of ${QUIZ_QUESTIONS.length}`;
-        if (progressFill) progressFill.style.width = `${pct}%`;
+        if (progressFill) {
+            progressFill.style.width = `${pct}%`;
+            progressFill.parentElement?.setAttribute?.('aria-valuenow', String(stepNum));
+        }
 
         body.innerHTML = '';
 
@@ -521,6 +618,7 @@
             }
 
             btn.addEventListener('click', () => selectAnswer(opt.value));
+            btn.addEventListener('focus', () => { state.focusedOptionIndex = idx; });
             grid.appendChild(btn);
         });
 
@@ -642,8 +740,14 @@
         });
         root.document.addEventListener('keydown', handleKeydown);
 
-        // Auto-open for first-time users unless already completed or skipped
-        if (!isQuizDismissedOrCompleted()) {
+        // Auto-open for first-time users unless already completed or skipped (or ?quiz=1 forces open)
+        let forceQuiz = false;
+        try {
+            const params = new URLSearchParams(root.location?.search || '');
+            forceQuiz = params.get('quiz') === '1';
+        } catch { /* ignore */ }
+
+        if (forceQuiz || !isQuizDismissedOrCompleted()) {
             openQuiz({ silent: true });
         }
     }

@@ -1,0 +1,273 @@
+/* =========================================================================
+   Dyslexia Assistant — Login & Signup Page Styles
+   Warm, high-contrast Plamo drafting paper theme (WCAG 2.1 AA).
+   ========================================================================= */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background-color: #FAF6EE;
+  background-image:
+    linear-gradient(to right, rgba(33, 33, 33, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(33, 33, 33, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: #1F2937;
+  font-family: 'Lexend', 'OpenDyslexic', system-ui, sans-serif;
+}
+
+.auth-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #111827;
+  font-weight: 800;
+  font-size: 1.15rem;
+  margin-bottom: 18px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: #FFFBF3;
+  border: 2px solid #212121;
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 rgba(33, 33, 33, 0.9);
+  overflow: hidden;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 2px solid #212121;
+  background: #EADFCA;
+}
+
+.auth-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 14px 16px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #374151;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.auth-tab.active {
+  background: #FFFBF3;
+  color: #111827;
+  box-shadow: inset 0 -3px 0 #EC633D;
+}
+
+.auth-tab:focus-visible {
+  outline: 3px solid #EC633D;
+  outline-offset: -3px;
+}
+
+.auth-body {
+  padding: 24px 26px 26px;
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.auth-subtitle {
+  margin: 0 0 20px;
+  font-size: 0.92rem;
+  color: #4B5563;
+  line-height: 1.5;
+}
+
+.auth-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid #B91C1C;
+  background: #FEF2F2;
+  color: #991B1B;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.auth-alert.info {
+  border-color: #1D4ED8;
+  background: #EFF6FF;
+  color: #1E3A8A;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 0.96rem;
+  color: #111827;
+  background: #FFFFFF;
+  border: 2px solid #212121;
+  border-radius: 9px;
+}
+
+.auth-input:focus {
+  outline: 3px solid #EC633D;
+  outline-offset: 1px;
+}
+
+.auth-pw-toggle {
+  position: absolute;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  color: #374151;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.auth-pw-toggle:focus-visible {
+  outline: 2px solid #EC633D;
+}
+
+.auth-submit {
+  margin-top: 4px;
+  padding: 12px 18px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: #EC633D;
+  border: 2px solid #212121;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 rgba(33, 33, 33, 0.9);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgba(33, 33, 33, 0.95);
+}
+
+.auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: #6B7280;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(33, 33, 33, 0.22);
+}
+
+.auth-google-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.auth-google-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1F2937;
+  background: #FFFFFF;
+  border: 2px solid #212121;
+  border-radius: 10px;
+  box-shadow: 2px 2px 0 rgba(33, 33, 33, 0.85);
+  cursor: pointer;
+}
+
+.auth-google-btn:hover {
+  background: #FAF6EE;
+}
+
+.auth-google-btn:focus-visible {
+  outline: 3px solid #EC633D;
+  outline-offset: 2px;
+}
+
+.auth-footer-note {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: #4B5563;
+}
+
+.auth-footer-note button {
+  background: none;
+  border: 0;
+  color: #283F7D;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.auth-back-link {
+  margin-top: 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #283F7D;
+  text-decoration: none;
+}
+
+.auth-back-link:hover {
+  text-decoration: underline;
+}

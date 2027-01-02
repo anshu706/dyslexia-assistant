@@ -4,7 +4,7 @@
  * vendored libraries (PDF.js, Mammoth.js), and dyslexic typography.
  */
 
-const CACHE_NAME = 'dyslexia-assistant-v18';
+const CACHE_NAME = 'dyslexia-assistant-v21';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -15,8 +15,8 @@ const ASSETS_TO_CACHE = [
     './css/styles.css',
     './css/animations.css',
     './css/accessibility.css',
-    './css/fonts.css',
     './css/ai-assistant.css',
+    './css/fonts.css',
     './fonts/OpenDyslexic-Regular.woff',
     './fonts/OpenDyslexic-Italic.woff',
     './fonts/OpenDyslexic-Bold.woff',
@@ -33,17 +33,21 @@ const ASSETS_TO_CACHE = [
     './js/storage.js',
     './js/dictionary.js',
     './js/simplifier.js',
-    './js/ai-assistant.js',
     './js/stats.js',
     './js/share.js',
+    './js/profile-engine.js',
+    './js/auth-sync.js',
+    './js/quiz.js',
     './js/audio.js',
     './js/docs.js',
     './js/pwa.js',
     './js/app.js',
+    './js/workspace-features.js',
     './js/reader.js',
     './js/speech.js',
     './js/editor.js',
-    './js/flashcards.js'
+    './js/flashcards.js',
+    './js/ai-assistant.js'
 ];
 
 self.addEventListener('install', (event) => {

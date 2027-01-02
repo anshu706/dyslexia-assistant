@@ -68,3 +68,4 @@ temp-*.png
 *.sqlite
 *.sqlite3
 *.db
+data/

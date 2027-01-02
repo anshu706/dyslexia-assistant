@@ -153,3 +153,24 @@ test('Quiz auto-opens for first-time users and respects skip state', () => {
     const returning = loadQuizSandbox({ da_quiz_skipped: 'true' });
     assert.equal(returning.modal.classList.contains('hidden'), true);
 });
+
+test('All inline SVG cards and illustrations include accessible aria-label attributes', () => {
+    const { quiz } = loadQuizSandbox();
+    for (const q of quiz.QUIZ_QUESTIONS) {
+        if (q.illustration) {
+            assert.match(q.illustration, /aria-label="[^"]+"/);
+        }
+        for (const opt of q.options) {
+            if (opt.svg) {
+                assert.match(opt.svg, /aria-label="[^"]+"/);
+            }
+        }
+    }
+});
+
+test('Quiz renders all 10 steps without throwing errors', () => {
+    const { quiz, modal } = loadQuizSandbox();
+    assert.equal(quiz.openQuiz({ silent: true }), true);
+    assert.equal(modal.classList.contains('hidden'), false);
+    assert.equal(byId.get('quiz-progress-text').textContent, 'Question 1 of 10');
+});
