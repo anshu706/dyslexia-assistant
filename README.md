@@ -1,7 +1,7 @@
 <div align="center">
 
 # 📖 Dyslexia Assistant
-Helooo guyssss
+
 
 ### *A local-first, neurodivergent-tailored reading, writing, and cognitive learning workspace with production AWS DevOps engineering.*
 
