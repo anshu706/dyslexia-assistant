@@ -38,6 +38,7 @@ const WORKSPACE_SCRIPTS = [
   '/js/stats.js',
   '/js/share.js',
   '/js/profile-engine.js',
+  '/js/quiz.js',
   '/js/app.js',
   '/js/reader.js',
   '/js/speech.js',
@@ -558,8 +559,9 @@ const WORKSPACE_HTML = `
           <div class="settings-row">
             <span id="profile-status-summary" style="font-size:0.85rem;color:var(--text-secondary);">Default reading profile active</span>
           </div>
-          <div class="settings-row" style="gap:8px;">
+          <div class="settings-row" style="gap:8px;flex-wrap:wrap;">
             <button class="btn" id="btn-apply-profile" type="button" style="padding:6px 14px;font-size:0.85rem;">Apply Profile</button>
+            <button class="btn" id="btn-retake-quiz" type="button" style="padding:6px 14px;font-size:0.85rem;">Retake Personalization Quiz</button>
             <button class="btn" id="btn-reset-profile" type="button" style="padding:6px 14px;font-size:0.85rem;color:#c2410c;">Reset Profile</button>
           </div>
         </div>
@@ -779,6 +781,31 @@ const WORKSPACE_HTML = `
       </div>
       <div class="modal-footer" style="display: flex; justify-content: flex-end;">
         <button type="button" class="btn btn-primary" onclick="document.getElementById('trust-modal') &amp;&amp; document.getElementById('trust-modal').classList.add('hidden')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONBOARDING PERSONALIZATION QUIZ MODAL -->
+  <div id="onboarding-quiz-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title" aria-hidden="true">
+    <div class="modal-card quiz-modal-card">
+      <div class="modal-header">
+        <div class="quiz-header-meta">
+          <h2 id="quiz-modal-title" class="text-lg" style="margin:0;">Personalize Your Reading Space</h2>
+          <button type="button" class="quiz-skip-btn" id="btn-quiz-skip" aria-label="Skip personalization quiz for now">Skip for now</button>
+        </div>
+      </div>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-label">
+          <span id="quiz-progress-text">Question 1 of 10</span>
+          <span style="font-weight:500;font-size:0.8rem;color:#4B5563;">Keys 1–4 or Arrows · Esc to skip</span>
+        </div>
+        <div class="quiz-progress-track" aria-hidden="true">
+          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="quiz-body"></div>
+      <div class="quiz-footer">
+        <span style="font-size:0.8rem;color:#4B5563;">No scores or grades — just tuning comfort for your eyes.</span>
       </div>
     </div>
   </div>

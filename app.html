@@ -1699,7 +1699,32 @@
       </div>
     </div>
 
-    <!-- TOAST CONTAINER -->
+    <!-- ONBOARDING PERSONALIZATION QUIZ MODAL -->
+  <div id="onboarding-quiz-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title" aria-hidden="true">
+    <div class="modal-card quiz-modal-card">
+      <div class="modal-header">
+        <div class="quiz-header-meta">
+          <h2 id="quiz-modal-title" class="text-lg" style="margin:0;">Personalize Your Reading Space</h2>
+          <button type="button" class="quiz-skip-btn" id="btn-quiz-skip" aria-label="Skip personalization quiz for now">Skip for now</button>
+        </div>
+      </div>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-label">
+          <span id="quiz-progress-text">Question 1 of 10</span>
+          <span style="font-weight:500;font-size:0.8rem;color:#4B5563;">Keys 1–4 or Arrows · Esc to skip</span>
+        </div>
+        <div class="quiz-progress-track" aria-hidden="true">
+          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+        </div>
+      </div>
+      <div class="quiz-body" id="quiz-body"></div>
+      <div class="quiz-footer">
+        <span style="font-size:0.8rem;color:#4B5563;">No scores or grades — just tuning comfort for your eyes.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <!-- Scripts -->
@@ -1713,6 +1738,7 @@
     <script src="js/stats.js"></script>
     <script src="js/share.js"></script>
     <script src="js/profile-engine.js"></script>
+    <script src="js/quiz.js"></script>
     <script src="js/app.js"></script>
     <script src="js/reader.js"></script>
     <script src="js/speech.js"></script>

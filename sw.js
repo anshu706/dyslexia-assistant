@@ -36,6 +36,7 @@ const ASSETS_TO_CACHE = [
     './js/stats.js',
     './js/share.js',
     './js/profile-engine.js',
+    './js/quiz.js',
     './js/audio.js',
     './js/docs.js',
     './js/pwa.js',
