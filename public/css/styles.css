@@ -94,17 +94,36 @@ button {
 }
 
 /* =========================================================================
-   WORKSPACE DARK THEME — PREMIUM DARK SHELL WITH WARM READING SURFACE
+   WORKSPACE LIGHT THEME — CALM SKY BLUE SHELL WITH TINT-SYNCED BACKGROUND
    ========================================================================= */
 .app-body {
   min-height: 100vh;
+  background-color: #E3F0FA;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(40, 63, 125, 0.055) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(180deg, rgba(40, 63, 125, 0.055) 0 1px, transparent 1px 16px);
+  background-size: 16px 16px;
+  display: flex;
+  position: relative;
+  color: #1A2430;
+  transition: background-color 0.25s ease, color 0.2s ease;
+}
+
+/* Body-level calming tint backgrounds */
+body.app-body.tint-blue     { background-color: #DCECF8; color: #1A2430; }
+body.app-body.tint-cream    { background-color: #FBF4E2; color: #242118; }
+body.app-body.tint-peach    { background-color: #FCE9DF; color: #2B1F1A; }
+body.app-body.tint-mint,
+body.app-body.tint-sage     { background-color: #D7EBE0; color: #17281F; }
+body.app-body.tint-lavender { background-color: #EEE6F9; color: #261738; }
+body.app-body.tint-rose     { background-color: #FBE6EE; color: #301A22; }
+body.app-body.tint-amber    { background-color: #FAF0D1; color: #2B2311; }
+body.app-body.tint-none     { background-color: #F4F7FA; color: #1A2430; }
+body.app-body.tint-dark {
   background-color: #0d0e10;
   background-image:
     repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 16px),
     repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 16px);
-  background-size: 16px 16px;
-  display: flex;
-  position: relative;
   color: #e8e0d5;
 }
 
@@ -193,6 +212,12 @@ button {
 /* Sidebar */
 .app-sidebar {
   width: 76px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
   background-color: #111317;
   border-right: 1px solid rgba(255,255,255,0.07);
   display: flex;
@@ -201,6 +226,10 @@ button {
   padding: 16px 8px;
   box-shadow: 2px 0 16px rgba(0,0,0,0.35);
   z-index: 20;
+}
+
+.app-sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar-header {
@@ -2663,4 +2692,111 @@ body.quiz-gate-active .app-container {
   background: #EC633D !important;
   color: #FFFFFF !important;
   border-color: #C2410C !important;
+}
+
+/* =========================================================================
+   LIGHT WORKSPACE CHROME (Sidebar, Toolbar, Writer, Flashcards)
+   Active for all light tints (default Sky Blue); reverts for .tint-dark
+   ========================================================================= */
+body.app-body:not(.tint-dark) .app-sidebar {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-right: 1px solid rgba(26, 36, 48, 0.14);
+  box-shadow: 2px 0 14px rgba(26, 36, 48, 0.06);
+  backdrop-filter: blur(10px);
+}
+
+body.app-body:not(.tint-dark) .plamo-logo-badge,
+body.app-body:not(.tint-dark) .plamo-logo-badge span {
+  color: #1A2430;
+}
+
+body.app-body:not(.tint-dark) .nav-btn {
+  color: #334155;
+}
+
+body.app-body:not(.tint-dark) .nav-btn:hover {
+  color: #0F172A;
+  background-color: rgba(40, 63, 125, 0.08);
+  border-color: rgba(40, 63, 125, 0.18);
+}
+
+body.app-body:not(.tint-dark) .nav-btn.active {
+  background-color: rgba(236, 99, 61, 0.14);
+  color: #C2410C;
+  border-color: rgba(236, 99, 61, 0.45);
+  box-shadow: none;
+}
+
+body.app-body:not(.tint-dark) .app-toolbar {
+  background: rgba(255, 255, 255, 0.84);
+  border-bottom: 1px solid rgba(26, 36, 48, 0.14);
+  box-shadow: 0 2px 14px rgba(26, 36, 48, 0.06);
+}
+
+body.app-body:not(.tint-dark) .reader-tools {
+  background: rgba(227, 240, 250, 0.7);
+  border-color: rgba(26, 36, 48, 0.14);
+}
+
+body.app-body:not(.tint-dark) .app-toolbar .tool-label,
+body.app-body:not(.tint-dark) .app-toolbar #current-view-label {
+  color: #1A2430 !important;
+}
+
+body.app-body:not(.tint-dark) .app-toolbar .tool-btn {
+  color: #1A2430;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(26, 36, 48, 0.22);
+}
+
+body.app-body:not(.tint-dark) .app-toolbar .tool-btn:hover,
+body.app-body:not(.tint-dark) .app-toolbar .tool-btn:focus-visible {
+  background: #DCECF8;
+}
+
+body.app-body:not(.tint-dark) .app-toolbar .tool-select {
+  background: #FFFFFF;
+  color: #1A2430;
+  border: 1px solid rgba(26, 36, 48, 0.28);
+}
+
+body.app-body:not(.tint-dark) .app-toolbar .tool-select option {
+  background: #FFFFFF;
+  color: #1A2430;
+}
+
+body.app-body:not(.tint-dark) .writer-textarea {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1A2430;
+  border-color: rgba(26, 36, 48, 0.2);
+  box-shadow: 0 2px 12px rgba(26, 36, 48, 0.06);
+}
+
+body.app-body:not(.tint-dark) .flashcards-container {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(26, 36, 48, 0.16);
+  box-shadow: 0 4px 20px rgba(26, 36, 48, 0.08);
+  color: #1A2430;
+}
+
+body.app-body:not(.tint-dark) .card-input {
+  background: #FFFFFF;
+  color: #1A2430;
+  border-color: rgba(26, 36, 48, 0.25);
+}
+
+body.app-body:not(.tint-dark) .badge {
+  background: #E3F0FA;
+  border-color: rgba(26, 36, 48, 0.18);
+  color: #1A2430;
+}
+
+body.app-body:not(.tint-dark) .fc-empty-state {
+  background: rgba(255, 255, 255, 0.85);
+  color: #1A2430;
+  border-color: rgba(26, 36, 48, 0.25);
+}
+
+body.app-body:not(.tint-dark) .coords-marginalia {
+  color: #475569;
 }

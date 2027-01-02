@@ -106,7 +106,7 @@ function initDyslexiaApp() {
         fontSize: '20px',
         lineHeight: '2.0',
         letterSpacing: true,
-        tintOverlay: 'cream',
+        tintOverlay: 'blue',
         highContrast: false,
         bionicReading: false,
         rulerType: 'mask',
@@ -185,8 +185,9 @@ function initDyslexiaApp() {
             writerEditor.style.wordSpacing = wsVal;
         }
 
-        // Tint overlay (apply to reader-content, reader-container, and writer-container)
+        // Tint overlay (apply to workspace body, reader-content, reader-container, and writer-container)
         const tintTargets = [
+            document.body,
             readerContent,
             document.querySelector('.reader-container'),
             document.querySelector('.writer-container')
@@ -194,8 +195,10 @@ function initDyslexiaApp() {
         tintTargets.forEach(el => {
             if (!el) return;
             el.className = el.className.replace(/\btint-\S+/g, '').trim();
-            if (settings.tintOverlay !== 'none') {
+            if (settings.tintOverlay && settings.tintOverlay !== 'none') {
                 el.classList.add(`tint-${settings.tintOverlay}`);
+            } else if (el === document.body) {
+                el.classList.add('tint-none');
             }
         });
         document.querySelectorAll('.swatch-btn').forEach(btn => {
