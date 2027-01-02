@@ -4,16 +4,19 @@
  * vendored libraries (PDF.js, Mammoth.js), and dyslexic typography.
  */
 
-const CACHE_NAME = 'dyslexia-assistant-v5';
+const CACHE_NAME = 'dyslexia-assistant-v18';
 
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './app.html',
+    './manifest.json',
+    './favicon.ico',
     './css/styles.css',
     './css/animations.css',
     './css/accessibility.css',
     './css/fonts.css',
+    './css/ai-assistant.css',
     './fonts/OpenDyslexic-Regular.woff',
     './fonts/OpenDyslexic-Italic.woff',
     './fonts/OpenDyslexic-Bold.woff',
@@ -22,11 +25,20 @@ const ASSETS_TO_CACHE = [
     './fonts/lexend-1.woff2',
     './fonts/lexend-2.woff2',
     './fonts/lexend-3.woff2',
+    './fonts/rans____.ttf',
     './vendor/pdf.min.js',
     './vendor/pdf.worker.min.js',
     './vendor/mammoth.browser.min.js',
     './js/security.js',
     './js/storage.js',
+    './js/dictionary.js',
+    './js/simplifier.js',
+    './js/ai-assistant.js',
+    './js/stats.js',
+    './js/share.js',
+    './js/audio.js',
+    './js/docs.js',
+    './js/pwa.js',
     './js/app.js',
     './js/reader.js',
     './js/speech.js',
@@ -90,7 +102,8 @@ self.addEventListener('fetch', (event) => {
             }).catch(() => {
                 // Fallback to app shell for navigation requests
                 if (event.request.mode === 'navigate') {
-                    return caches.match('./app.html') || caches.match('./index.html');
+                    // Phase 1: /app is a React SPA route — serve index.html for all navigations
+                    return caches.match('./index.html') || caches.match('./app.html');
                 }
             });
         })

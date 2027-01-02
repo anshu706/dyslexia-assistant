@@ -120,6 +120,28 @@ const chapters = [
     colorHex: '#A33A1A',
     colorBg: '#f6edda',
     badgeColor: '#c2410c'
+  },
+  {
+    number: '05',
+    title: 'AI Reading Assistant.',
+    text: 'Ask questions, summarize long documents, or break down difficult words with the built-in AI assistant. Powered locally — your data never leaves your device.',
+    detail: 'Ask AI',
+    view: 'reader',
+    colorName: 'Terracotta',
+    colorHex: '#A33A1A',
+    colorBg: '#f6edda',
+    badgeColor: '#c2410c'
+  },
+  {
+    number: '06',
+    title: 'Track streaks & share lessons.',
+    text: 'Celebrate daily reading streaks, master tricky word pairs, export clean PDFs, and share customized lessons with teachers or tutors in one click.',
+    detail: 'Learning Streaks & Share',
+    view: 'reader',
+    colorName: 'Forest Sage',
+    colorHex: '#166534',
+    colorBg: '#dcfce7',
+    badgeColor: '#14532d'
   }
 ];
 
@@ -177,6 +199,25 @@ function LandingPage() {
   const [demoFont, setDemoFont] = useState('Lexend');
   const [demoSpaced, setDemoSpaced] = useState(true);
   const [demoBionic, setDemoBionic] = useState(true);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setDeferredPrompt(null);
+    }
+  };
   const [demoWordBox, setDemoWordBox] = useState(true);
   const [demoSpeaking, setDemoSpeaking] = useState(false);
   const [spokenWordIndex, setSpokenWordIndex] = useState(-1);
@@ -208,7 +249,7 @@ function LandingPage() {
     if (view) params.set('view', view);
     if (tintParam) params.set('tint', tintParam);
     if (isTts) params.set('tts', '1');
-    return `app.html?${params.toString()}`;
+    return `/app?${params.toString()}`;
   };
 
   const sampleWords = [
@@ -303,7 +344,7 @@ function LandingPage() {
               </li>
               <li>
                 <a href="#practice" className="nav-link">
-                  <span>4 Modes</span>
+                  <span>5 Core Modes</span>
                   <span className="nav-underline" />
                 </a>
               </li>
@@ -316,6 +357,26 @@ function LandingPage() {
             </ul>
 
             <div className="plamo-nav-actions">
+              {deferredPrompt && (
+                <button
+                  type="button"
+                  onClick={handleInstallClick}
+                  className="btn btn-sm"
+                  style={{
+                    marginRight: '8px',
+                    padding: '8px 14px',
+                    fontSize: '0.85rem',
+                    fontWeight: 700,
+                    borderRadius: '4px',
+                    background: '#E2D2B3',
+                    color: '#2b2a27',
+                    border: '1px solid #d5c097',
+                    cursor: 'pointer'
+                  }}
+                >
+                  ⬇ Install App
+                </button>
+              )}
               <PlamoButton href={getWorkspaceUrl()} label="Open Workspace" variant="primary" />
             </div>
           </nav>
@@ -327,8 +388,8 @@ function LandingPage() {
         <section className="plamo-hero bg-drafting-grid">
           <div className="plamo-hero-inner">
             <div className="hero-eyebrow">
-              <span className="eyebrow-badge">BETA v2.4</span>
-              <span className="eyebrow-handwritten">Reading Preferences You Can Customise</span>
+              <span className="eyebrow-badge">AI COMPANION</span>
+              <span className="eyebrow-handwritten">AI-Powered · Offline-First · Privacy Focused</span>
             </div>
 
             <h1 className="hero-title">
@@ -497,11 +558,16 @@ function LandingPage() {
                     <div className="sim-control-buttons">
                       <button
                         type="button"
-                        className={`sim-btn ${demoFont === 'OpenDyslexic' ? 'active' : ''}`}
-                        onClick={() => setDemoFont(demoFont === 'OpenDyslexic' ? 'Lexend' : 'OpenDyslexic')}
+                        className={`sim-btn ${demoFont !== 'Lexend' ? 'active' : ''}`}
+                        onClick={() => {
+                          if (demoFont === 'Lexend') setDemoFont('OpenDyslexic');
+                          else if (demoFont === 'OpenDyslexic') setDemoFont('Ransom Note');
+                          else setDemoFont('Lexend');
+                        }}
+                        title="Cycle Font (Lexend / OpenDyslexic / Ransom Note)"
                       >
                         <span className="sim-btn-icon">Aa</span>
-                        <span>{demoFont === 'OpenDyslexic' ? 'OpenDyslexic ✓' : 'Lexend Font'}</span>
+                        <span>{demoFont === 'Ransom Note' ? 'Ransom Note ✓' : (demoFont === 'OpenDyslexic' ? 'OpenDyslexic ✓' : 'Lexend Font')}</span>
                       </button>
 
                       <button
@@ -551,7 +617,7 @@ function LandingPage() {
                     className="sim-reading-surface"
                     style={{
                       backgroundColor: activeTint.swatch,
-                      fontFamily: demoFont === 'OpenDyslexic' ? "'OpenDyslexic', sans-serif" : "'Lexend', sans-serif",
+                      fontFamily: demoFont === 'OpenDyslexic' ? "'OpenDyslexic', sans-serif" : (demoFont === 'Ransom Note' ? "'Ransom Note', 'OpenDyslexic', sans-serif" : "'Lexend', sans-serif"),
                       letterSpacing: demoSpaced ? '0.08em' : 'normal',
                       wordSpacing: demoSpaced ? '0.2em' : 'normal',
                       lineHeight: demoSpaced ? '2.3' : '1.7'
@@ -695,7 +761,7 @@ function LandingPage() {
           <div className="footer-links">
             <a href="#tints">Calming Tints</a>
             <a href="#simulator">Live Simulator</a>
-            <a href="#practice">4 Modes</a>
+            <a href="#practice">5 Core Modes</a>
             <a href={getWorkspaceUrl()}>Workspace</a>
           </div>
         </div>

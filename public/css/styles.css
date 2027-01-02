@@ -305,6 +305,12 @@ button {
   top: 0;
   z-index: 25;
   box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.global-tools {
+  flex-shrink: 0;
 }
 
 .toolbar-group {
@@ -789,7 +795,7 @@ button {
 
 /* Word Lookup Popover */
 .word-lookup-card {
-  position: absolute;
+  position: fixed;
   z-index: 50;
   background: #1a1c20;
   border: 1px solid rgba(255,255,255,0.12);
@@ -1250,3 +1256,563 @@ input:checked + .slider-switch:before {
 .pwa-update-icon {
   font-size: 1.2rem;
 }
+
+/* =========================================================================
+   ALL-IN-ONE PRO WORKSPACE: DOCUMENT MANAGER & AUDIO CONTROLS
+   ========================================================================= */
+
+/* Document Title Bar in Writer */
+.doc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--surface-secondary, #f7f3e8);
+  border-bottom: 1.5px solid var(--border-color, #1c1d21);
+  flex-wrap: wrap;
+}
+
+.doc-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.doc-title-input {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-color, #1c1d21);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  padding: 4px 8px;
+  width: 100%;
+  max-width: 320px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.doc-title-input:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.doc-title-input:focus {
+  outline: none;
+  border-color: #A33A1A;
+  background: #ffffff;
+}
+
+.doc-status-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #555047;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.doc-status-badge.saved {
+  color: #1a633a;
+  background: rgba(26, 99, 58, 0.12);
+}
+
+.doc-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Document Library Modal */
+.doc-search-bar {
+  margin-bottom: 16px;
+}
+
+.doc-search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border-color, #1c1d21);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: #ffffff;
+  color: #1c1d21;
+}
+
+.doc-search-input:focus {
+  outline: none;
+  border-color: #A33A1A;
+}
+
+.doc-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.doc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #fbf6e8;
+  border: 1.5px solid #ded6c3;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.doc-item:hover {
+  border-color: #A33A1A;
+  background: #f7edd7;
+}
+
+.doc-item.active {
+  border-color: #A33A1A;
+  border-width: 2px;
+  background: #fffdf8;
+}
+
+.doc-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.doc-item-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  color: #1c1d21;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #6b6760;
+}
+
+.doc-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+}
+
+.doc-empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: #6b6760;
+  font-size: 0.95rem;
+}
+
+/* Ambient Focus Sound Controls */
+.sound-controls-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sound-select {
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: #1e2025;
+  color: #F6EDDA;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.sound-volume {
+  width: 55px;
+  height: 4px;
+  accent-color: #EC633D;
+  cursor: pointer;
+}
+
+/* PWA Install Promotion Button */
+.pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #A33A1A;
+  color: #FFFFFF;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.pwa-install-btn:hover {
+  background: #8C2E11;
+}
+
+/* PWA In-App Banner */
+.pwa-promo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #111317;
+  color: #F6EDDA;
+  border: 1.5px solid #A33A1A;
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin: 12px 16px 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.pwa-promo-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+/* Print Optimization (Clean Dyslexic Format) */
+@media print {
+  .app-sidebar,
+  .app-toolbar,
+  .coords-marginalia,
+  .noise-overlay,
+  .workspace-sheet-tab,
+  .writer-stats,
+  .writer-actions,
+  .doc-bar,
+  .toast-container,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  body, .app-body, .app-container, .app-main, .view-panel {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #writer-editor {
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 16pt !important;
+    line-height: 2.2 !important;
+    color: #000000 !important;
+    white-space: pre-wrap !important;
+  }
+}
+
+/* ==========================================================================
+   Ransom Note Typography & Tactile Paper-Cutout Styling
+   ========================================================================== */
+.font-ransom,
+[data-font="ransom"],
+.reader-ransom {
+  font-family: 'Ransom Note', 'OpenDyslexic', sans-serif !important;
+  letter-spacing: 0.08em;
+}
+
+/* Tactile Paper-Tile Collage (Ransom Note visual mode) */
+.ransom-note-word {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 0 4px;
+  vertical-align: baseline;
+}
+
+.ransom-letter {
+  display: inline-block;
+  padding: 1px 5px;
+  margin: 1px;
+  font-family: 'Ransom Note', 'Lexend', sans-serif;
+  font-weight: 700;
+  font-size: 1.05em;
+  line-height: 1.15;
+  text-align: center;
+  border-radius: 2px;
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.25);
+  transform-origin: center center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  user-select: text;
+}
+
+.ransom-letter:hover {
+  transform: scale(1.15) rotate(0deg) !important;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+}
+
+/* Authentic Paper Tints matching reference image (Blue, Navy, Cream, Red, Pink, Ruled) */
+.ransom-letter:nth-child(6n + 1) {
+  background-color: #2b5c92;
+  color: #ffffff;
+  transform: rotate(-2deg);
+}
+.ransom-letter:nth-child(6n + 2) {
+  background-color: #1a2a40;
+  color: #ffffff;
+  transform: rotate(2deg);
+}
+.ransom-letter:nth-child(6n + 3) {
+  background-color: #f7eed7;
+  color: #1a1a1a;
+  transform: rotate(-1.5deg);
+}
+.ransom-letter:nth-child(6n + 4) {
+  background-color: #b92b27;
+  color: #ffffff;
+  transform: rotate(2.5deg);
+}
+.ransom-letter:nth-child(6n + 5) {
+  background-color: #f2a4b8;
+  color: #1a1a1a;
+  transform: rotate(-2.5deg);
+}
+.ransom-letter:nth-child(6n + 6) {
+  background-color: #e8ede4;
+  color: #1a1a1a;
+  background-image: linear-gradient(#b0c4de 1px, transparent 1px), linear-gradient(90deg, #b0c4de 1px, transparent 1px);
+  background-size: 6px 6px;
+  transform: rotate(1.5deg);
+}
+
+/* ==========================================================================
+   MARKET ENHANCEMENTS: STATS, SHARE, TRUST & EXPORT SUITE
+   ========================================================================== */
+
+/* Toolbar Badges & Triggers */
+.btn-streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fef3c7;
+  color: #78350f;
+  border: 1.5px solid #d97706;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.btn-streak-badge:hover {
+  background: #fde68a;
+  transform: translateY(-1px);
+}
+
+.btn-tool-share {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1.5px solid #10b981;
+}
+.btn-tool-share:hover {
+  background: #d1fae5;
+}
+
+/* Stat Grid inside Progress Modal */
+.stats-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-metric-card {
+  background: var(--surface-color, #fffdf9);
+  border: 1.5px solid var(--border-color, #9c9c9c);
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-align: center;
+  box-shadow: 2px 2px #00000012;
+}
+.stat-metric-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary, #212121);
+  font-family: var(--font-heading, inherit);
+  line-height: 1.2;
+}
+.stat-metric-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary, #414141);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+/* Badges list */
+.stat-badge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+.stat-badge-card {
+  background: var(--surface-warm, #faf6ee);
+  border: 1.5px solid var(--border-color, #9c9c9c);
+  border-radius: 8px;
+  padding: 10px 8px;
+  text-align: center;
+  transition: transform 0.15s ease;
+}
+.stat-badge-card.unlocked {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+.stat-badge-card.locked {
+  opacity: 0.55;
+  filter: grayscale(0.85);
+}
+.stat-badge-icon {
+  font-size: 1.8rem;
+  margin-bottom: 4px;
+}
+.stat-badge-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary, #212121);
+}
+.stat-badge-status {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #16a34a;
+  margin-top: 2px;
+}
+.stat-badge-card.locked .stat-badge-status {
+  color: #6b7280;
+}
+
+/* Share Modal Styles */
+.share-link-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.share-link-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border-color, #9c9c9c);
+  border-radius: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.82rem;
+  background: var(--bg-color, #fffbf3);
+}
+.share-buttons-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.btn-share-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: 1.5px solid;
+  transition: all 0.15s ease;
+}
+.btn-share-wa {
+  background: #25d366;
+  color: #ffffff;
+  border-color: #128c7e;
+}
+.btn-share-mail {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+
+/* Trust & Compliance Hub Tabs */
+.trust-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1.5px solid var(--border-color, #9c9c9c);
+  margin-bottom: 16px;
+}
+.trust-tab-btn {
+  padding: 8px 14px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  color: var(--text-secondary, #414141);
+}
+.trust-tab-btn.active {
+  color: var(--accent-primary, #ec633d);
+  border-bottom-color: var(--accent-primary, #ec633d);
+}
+.trust-tab-panel {
+  display: none;
+}
+.trust-tab-panel.active {
+  display: block;
+}
+.trust-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+.trust-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.trust-check-icon {
+  color: #16a34a;
+  font-weight: 900;
+  font-size: 1.1rem;
+}
+
+/* Print Enhancements */
+@media print {
+  .ai-assistant-widget,
+  .owl-avatar-stage,
+  .owl-tour-overlay,
+  .btn-owl-tour-trigger,
+  .btn-streak-badge,
+  .btn-tool-share,
+  #btn-lexi-toggle {
+    display: none !important;
+  }
+}
+
+
+

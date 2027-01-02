@@ -2,7 +2,6 @@
 
 # 📖 Dyslexia Assistant
 
-
 ### *A local-first, neurodivergent-tailored reading, writing, and cognitive learning workspace with production AWS DevOps engineering.*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg?style=for-the-badge)](LICENSE)
@@ -14,6 +13,8 @@
 [![Secure Vibe Coding](https://img.shields.io/badge/Secure%20Vibe%20Coding-5%20Layers%20Compliant-00C853.svg?style=for-the-badge&logo=shield)](SECURITY.md)
 
 <br />
+
+https://github.com/user-attachments/assets/561f5ed4-75cd-48a4-a4cd-bd6a47e8d223
 
 <p align="center">
   <a href="#-overview">Overview</a> •
@@ -52,7 +53,7 @@ Reading on modern screens can lead to ocular strain, stark glare, character vibr
 
 | **Interactive Architectural Showcase** | **Assistive Cognitive Workspace** |
 |:---:|:---:|
-| <img src="./landing_shot.png" alt="Landing Page with Live Simulator" width="100%" style="border-radius: 8px;" /> | <img src="./workspace_shot.png" alt="Workspace Reader with Tint Controls" width="100%" style="border-radius: 8px;" /> |
+| <img src="./docs/images/landing_shot.png" alt="Landing Page with Live Simulator" width="100%" style="border-radius: 8px;" /> | <img src="./docs/images/workspace_shot.png" alt="Workspace Reader with Tint Controls" width="100%" style="border-radius: 8px;" /> |
 | *Real-time typography simulator & spectral swatch picker* | *Document parser, speech tracking, and reading ruler* |
 
 </div>
@@ -64,7 +65,7 @@ Reading on modern screens can lead to ocular strain, stark glare, character vibr
 ### 1. 📖 Cognitive Reader Studio
 * **Multi-Format Document Parsing**: Drag-and-drop or load **PDF** (`pdf.js`), Word **DOCX** (`mammoth.js`), and plain **TXT** files directly in-browser up to 10 MB. All parsers are vendored locally for offline use.
 * **Ergonomic Typography Suite**:
-  * Font cycling: **OpenDyslexic** (weighted bottoms prevent flipping), **Lexend** (empirically designed for reading flow), and **System Sans**.
+  * Font cycling: **OpenDyslexic** (weighted bottoms prevent flipping), **Lexend** (empirically designed for reading flow), **Ransom Note** (tactile collage letter segmentation to defeat crowding), and **System Sans**.
   * Granular controls for font size, letter spacing, line height, and word spacing.
 * **Bionic Reading Fixation**: Guides eye saccades and reduces fixation fatigue.
 * **Syllable Breakdown**: Instant phonetic syllable division with hyphenated bullet markers.
@@ -80,14 +81,16 @@ Reading on modern screens can lead to ocular strain, stark glare, character vibr
 * **Intelligent Auto-Scroll**: Locks reading focus dynamically across lengthy documents.
 * **Speed & Voice Control**: Fluid speed adjustments ($0.5\times$ to $2.0\times$) with pitch controls.
 
-### 3. ✍️ Distraction-Free Writer & Dictation Studio
+### 3. ✍️ Distraction-Free Writer & Multi-Document Studio
+* **Multi-Document Manager**: Create, rename, search, and manage multiple writing projects and notes with automatic local persistence.
+* **Document Library Drawer**: Filter documents by title or content with live word counts and modification timestamps.
 * **Speech Dictation**: Dictate ideas hands-free using device speech recognition with graceful fallback messaging.
 * **Heuristic Spelling Assistance**: Sound-alike spelling suggestions designed for common dyslexic confusions (`frend` → `friend`, `teh` → `the`).
 * **Live Readability Statistics**:
   * **Flesch-Kincaid Grade Level** computation.
   * **Flesch Reading Ease** score.
   * Live word count, character count, and estimated reading time.
-* **Export & Auto-Drafting**: Automatically autosaves drafts locally; export anytime to `.txt`.
+* **Export Options**: Export any document directly to `.txt`, formatted Markdown (`.md`), or browser print / PDF with dyslexic-optimized typography.
 
 ### 4. 🧠 Spaced Repetition System (SRS) Flashcards
 * **7-Interval Spaced Repetition Algorithm**:
@@ -110,6 +113,19 @@ Reading on modern screens can lead to ocular strain, stark glare, character vibr
   * **Easy**: Jumps 2 levels forward (cap at Level 6).
 * **Dyslexia Starter Deck**: Pre-loaded with tricky letter pairs (`b` vs `d`, `p` vs `q`, `was` vs `saw`) and confusing homophones.
 * **Keyboard-Driven Study Mode**: `Space` (flip card), `1` (Again), `2` (Hard), `3` (Good), `4` (Easy).
+
+### 5. 🎧 Pure Web Audio Focus Sound Generator
+* **100% In-Browser Synthesis**: Synthesizes auditory soundscapes without external audio files or network bandwidth.
+* **Scientifically Grounded Sound Profiles**:
+  * **Brown Noise**: Deep, warm low-frequency noise that masks acoustic room distractions and reduces reading fatigue.
+  * **Pink Noise**: Balanced $1/f$ spectral density for gentle cognitive focus.
+  * **Gentle Rain**: Bandpass-filtered brownian body with soft atmospheric droplets.
+* **Volume Slider & Memory**: Preserves user volume preference across sessions.
+
+### 6. 💾 Full Data Portability & PWA
+* **One-Click Workspace Backup (.json)**: Export all documents, flashcard decks, study intervals, and accessibility settings in a single portable JSON file.
+* **Safety-Validated Restore**: Import and merge backups with automatic schema validation and sanitization.
+* **Installable Progressive Web App (PWA)**: Complies with web app manifest standards with high-density icons (192px, 512px, maskable) and in-app install triggers for desktop and mobile home screens.
 
 ---
 
