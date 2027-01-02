@@ -259,6 +259,28 @@ function LandingPage() {
     };
   }, []);
 
+  // Load standalone Quiz CSS & Engine so the 10-question quiz & stage analysis run right on the landing page
+  useEffect(() => {
+    if (!document.querySelector('link[href="/css/quiz.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/css/quiz.css';
+      document.head.appendChild(link);
+    }
+    if (!document.querySelector('script[data-landing-quiz="true"]')) {
+      const script = document.createElement('script');
+      script.src = '/js/quiz.js';
+      script.dataset.landingQuiz = 'true';
+      document.body.appendChild(script);
+    }
+  }, []);
+
+  const handleOpenQuiz = () => {
+    if (window.DA_Quiz?.openQuiz) {
+      window.DA_Quiz.openQuiz();
+    }
+  };
+
   const handleLandingLogout = async () => {
     try {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
@@ -459,7 +481,16 @@ function LandingPage() {
             </p>
 
             <div className="hero-actions">
-              <PlamoButton href={isSignedIn ? '/app' : '/signup'} label={isSignedIn ? 'Open Workspace' : 'Sign Up & Take Quiz'} variant="primary" />
+              <button
+                type="button"
+                onClick={handleOpenQuiz}
+                className="plamo-btn-primary"
+                id="btn-landing-take-quiz"
+              >
+                <span className="btn-label">Take Reading Quiz</span>
+                <span className="btn-arrow">→</span>
+              </button>
+              <PlamoButton href={isSignedIn ? '/app' : '/signup'} label={isSignedIn ? 'Open Workspace' : 'Sign Up'} variant="secondary" />
               {isSignedIn ? (
                 <button
                   type="button"
@@ -844,6 +875,45 @@ function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* ONBOARDING PERSONALIZATION QUIZ & STAGE ANALYSIS MODAL (stays on Landing Page) */}
+      <div
+        id="onboarding-quiz-modal"
+        className="quiz-modal-backdrop hidden"
+        data-context="landing"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quiz-modal-title"
+        aria-hidden="true"
+      >
+        <div className="quiz-modal-card">
+          <div className="modal-header">
+            <div className="quiz-header-meta">
+              <h2 id="quiz-modal-title">Personalize Your Reading Space</h2>
+              <button type="button" className="quiz-skip-btn" id="btn-quiz-skip" aria-label="Skip personalization quiz for now">
+                Skip for now
+              </button>
+            </div>
+          </div>
+          <div className="quiz-progress-wrap">
+            <div className="quiz-progress-label">
+              <span id="quiz-progress-text">Question 1 of 10</span>
+              <span style={{ fontWeight: 500, fontSize: '0.8rem', color: '#4B5563' }}>
+                Keys 1–4 or Arrows · Esc to skip
+              </span>
+            </div>
+            <div className="quiz-progress-track" aria-hidden="true">
+              <div className="quiz-progress-fill" id="quiz-progress-fill" />
+            </div>
+          </div>
+          <div className="quiz-body" id="quiz-body" />
+          <div className="quiz-footer">
+            <span style={{ fontSize: '0.8rem', color: '#4B5563' }}>
+              No scores or grades — assistive reading-comfort analysis only.
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

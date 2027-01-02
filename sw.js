@@ -15,6 +15,7 @@ const ASSETS_TO_CACHE = [
     './css/styles.css',
     './css/animations.css',
     './css/accessibility.css',
+    './css/quiz.css',
     './css/ai-assistant.css',
     './css/fonts.css',
     './fonts/OpenDyslexic-Regular.woff',

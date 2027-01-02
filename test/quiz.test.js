@@ -174,3 +174,38 @@ test('Quiz renders all 10 steps without throwing errors', () => {
     assert.equal(modal.classList.contains('hidden'), false);
     assert.equal(byId.get('quiz-progress-text').textContent, 'Question 1 of 10');
 });
+
+test('Quiz computes accurate 4-stage support analysis', () => {
+    const { quiz } = loadQuizSandbox();
+    const base = [
+        { questionId: 'q1-mirror-bed', value: 'bed' },
+        { questionId: 'q2-mirror-pq', value: 'q' },
+        { questionId: 'q3-mirror-was', value: 'was' },
+        { questionId: 'q8-image-boat', value: 'boat' },
+        { questionId: 'q9-image-bed', value: 'bed' }
+    ];
+
+    const s1 = quiz.computeQuizResult(base);
+    assert.equal(s1.stageAnalysis.stage, 1);
+    assert.equal(s1.matchedCount, 5);
+    assert.equal(s1.totalChecked, 5);
+
+    const s2 = quiz.computeQuizResult([{ ...base[0], value: 'deb' }, ...base.slice(1)]);
+    assert.equal(s2.stageAnalysis.stage, 2);
+
+    const s3 = quiz.computeQuizResult([
+        { ...base[0], value: 'deb' },
+        { ...base[1], value: 'p' },
+        ...base.slice(2)
+    ]);
+    assert.equal(s3.stageAnalysis.stage, 3);
+
+    const s4 = quiz.computeQuizResult([
+        { ...base[0], value: 'deb' },
+        { ...base[1], value: 'p' },
+        { ...base[2], value: 'saw' },
+        ...base.slice(3)
+    ]);
+    assert.equal(s4.stageAnalysis.stage, 4);
+    assert.equal(s4.matchedCount, 2);
+});

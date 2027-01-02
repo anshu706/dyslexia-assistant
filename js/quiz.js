@@ -242,6 +242,53 @@
     // =========================================================================
     // PROFILE MAPPING (Pure, testable)
     // =========================================================================
+    function computeStageAnalysis(missedCount, totalChecked, confusions) {
+        const matchedCount = Math.max(0, totalChecked - missedCount);
+        const topPairs = Object.keys(confusions || {});
+        const pairsNote = topPairs.length > 0
+            ? `Mirror/word patterns to practice gently: ${topPairs.join(', ')}.`
+            : 'No mirror-letter reversals stood out in these questions.';
+
+        if (missedCount <= 0) {
+            return {
+                stage: 1,
+                badge: 'Stage 1 of 4',
+                label: 'Smooth & Comfortable Stage',
+                bg: '#DCFCE7',
+                summary: `You matched ${matchedCount} of ${totalChecked} letter and word checks smoothly. Your eyes handled visual matching comfortably with minimal strain.`,
+                advice: `Focus on keeping your favorite calm tint and font to reduce fatigue during longer reading sessions. ${pairsNote}`
+            };
+        }
+        if (missedCount === 1) {
+            return {
+                stage: 2,
+                badge: 'Stage 2 of 4',
+                label: 'Light Support Stage',
+                bg: '#DBEAFE',
+                summary: `You matched ${matchedCount} of ${totalChecked} checks cleanly, with just 1 tricky moment. Light spacing and a calming background tint can make reading feel effortless.`,
+                advice: `Try relaxed letter spacing with your chosen tint. ${pairsNote}`
+            };
+        }
+        if (missedCount === 2) {
+            return {
+                stage: 3,
+                badge: 'Stage 3 of 4',
+                label: 'Guided Support Stage',
+                bg: '#FEF3C7',
+                summary: `You matched ${matchedCount} of ${totalChecked} checks, showing that a few look-alike letters or words felt tricky today. Extra visual structure helps your eyes stay anchored.`,
+                advice: `We recommend OpenDyslexic or Lexend font with wide spacing, Bionic Reading or Syllable Dots, and short flashcard practice. ${pairsNote}`
+            };
+        }
+        return {
+            stage: 4,
+            badge: 'Stage 4 of 4',
+            label: 'Focused Support Stage',
+            bg: '#FFEDD5',
+            summary: `You matched ${matchedCount} of ${totalChecked} checks — several mirror letters and phonetic patterns felt challenging right now. That is completely normal and very common for dyslexic readers.`,
+            advice: `We recommend weighted OpenDyslexic text, extra-wide spacing, a calming pastel tint, Read-Aloud audio support, and gentle daily flashcard practice. ${pairsNote}`
+        };
+    }
+
     function computeQuizResult(answers) {
         const safeAnswers = Array.isArray(answers) ? answers : [];
         const visualPreferences = {
@@ -249,7 +296,7 @@
             fontSize: '20px',
             lineHeight: '2.0',
             letterSpacing: true,
-            tintOverlay: 'cream',
+            tintOverlay: 'blue',
             bionicReading: false,
             syllables: false
         };
@@ -257,12 +304,14 @@
         let targetView = 'reader';
         let startSpeech = false;
         let missedCount = 0;
+        let totalChecked = 0;
 
         for (const ans of safeAnswers) {
             const q = QUIZ_QUESTIONS.find(item => item.id === ans.questionId);
             if (!q) continue;
 
             if (q.category === 'discrimination' || q.category === 'phonetic') {
+                totalChecked++;
                 if (ans.value !== q.correctValue) {
                     missedCount++;
                     if (q.confusionPair) {
@@ -292,6 +341,8 @@
         }
 
         const starterCards = topPairs.map(pair => `${pair} practice card`);
+        const effectiveTotal = totalChecked || QUIZ_QUESTIONS.filter(q => q.category === 'discrimination' || q.category === 'phonetic').length;
+        const stageAnalysis = computeStageAnalysis(missedCount, effectiveTotal, confusions);
 
         return {
             visualPreferences,
@@ -300,6 +351,9 @@
             startSpeech,
             starterCards,
             missedCount,
+            totalChecked: effectiveTotal,
+            matchedCount: Math.max(0, effectiveTotal - missedCount),
+            stageAnalysis,
             completedAt: Date.now()
         };
     }
@@ -626,6 +680,49 @@
         grid.querySelector('.quiz-option-card')?.focus?.();
     }
 
+    function isLandingContext() {
+        const modal = getModal();
+        if (modal?.getAttribute?.('data-context') === 'landing') return true;
+        const p = root.location?.pathname || '';
+        return p === '/' || p === '/index.html';
+    }
+
+    function saveResultWithoutRedirect(result) {
+        markCompleted();
+        try {
+            const existingSettings = JSON.parse(root.localStorage?.getItem('da_settings') || '{}');
+            root.localStorage?.setItem('da_settings', JSON.stringify({
+                ...existingSettings,
+                ...result.visualPreferences
+            }));
+            root.localStorage?.setItem('da_quiz_last_analysis', JSON.stringify({
+                stage: result.stageAnalysis?.stage,
+                label: result.stageAnalysis?.label,
+                matchedCount: result.matchedCount,
+                totalChecked: result.totalChecked,
+                letterConfusions: result.letterConfusions,
+                completedAt: result.completedAt
+            }));
+        } catch { /* ignore */ }
+
+        if (root.DA_Profile) {
+            const summary = `${result.stageAnalysis?.label || 'Personalized'} • Font: ${result.visualPreferences.fontFamily}, Tint: ${result.visualPreferences.tintOverlay}`;
+            root.DA_Profile.updateProfile({
+                visualPreferences: result.visualPreferences,
+                letterConfusions: result.letterConfusions,
+                quizCompleted: true,
+                quizCompletedAt: result.completedAt,
+                quizSummary: summary
+            });
+            root.DA_Profile.applyAdaptationsToWorkspace({ seedFlashcards: true });
+        }
+
+        if (typeof root.DA_applySettings === 'function') {
+            root.DA_applySettings(result.visualPreferences);
+        }
+        syncWorkspaceControls(result.visualPreferences);
+    }
+
     function renderSummary() {
         const modal = getModal();
         if (!modal) return;
@@ -635,9 +732,12 @@
         if (!body) return;
 
         const result = computeQuizResult(state.answers);
-        if (progressText) progressText.textContent = 'All done — 10 of 10';
+        saveResultWithoutRedirect(result);
+
+        if (progressText) progressText.textContent = 'Analysis Ready — 10 of 10';
         if (progressFill) progressFill.style.width = '100%';
 
+        const sa = result.stageAnalysis;
         const vp = result.visualPreferences;
         const helpers = [];
         if (vp.bionicReading) helpers.push('Bionic Reading');
@@ -656,22 +756,76 @@
 
         const title = root.document.createElement('h3');
         title.className = 'quiz-prompt';
-        title.textContent = 'Your Personalized Setup';
+        title.textContent = 'Your Reading Support Analysis';
         wrap.appendChild(title);
 
-        const intro = root.document.createElement('p');
-        intro.className = 'quiz-summary-intro';
-        intro.textContent = 'Based on what looked clearest to you, we tuned your workspace. You can adjust any setting or retake this anytime.';
-        wrap.appendChild(intro);
+        // 4-Stage Visual Analysis Card
+        const stageCard = root.document.createElement('div');
+        stageCard.className = 'quiz-stage-card';
+        stageCard.style.backgroundColor = sa.bg;
+
+        const stageTop = root.document.createElement('div');
+        stageTop.className = 'quiz-stage-top';
+
+        const stageHeading = root.document.createElement('h4');
+        stageHeading.className = 'quiz-stage-title';
+        stageHeading.textContent = sa.label;
+
+        const stageBadge = root.document.createElement('span');
+        stageBadge.className = 'quiz-stage-badge';
+        stageBadge.textContent = sa.badge;
+
+        stageTop.appendChild(stageHeading);
+        stageTop.appendChild(stageBadge);
+        stageCard.appendChild(stageTop);
+
+        const meter = root.document.createElement('div');
+        meter.className = 'quiz-stage-meter';
+        meter.setAttribute('role', 'img');
+        meter.setAttribute('aria-label', `${sa.badge}: ${sa.label}`);
+        for (let i = 1; i <= 4; i++) {
+            const seg = root.document.createElement('div');
+            seg.className = `quiz-stage-seg${i <= sa.stage ? ' active' : ''}`;
+            meter.appendChild(seg);
+        }
+        stageCard.appendChild(meter);
+
+        const labelsRow = root.document.createElement('div');
+        labelsRow.className = 'quiz-stage-labels';
+        ['Smooth', 'Light', 'Guided', 'Focused'].forEach(lbl => {
+            const sp = root.document.createElement('span');
+            sp.textContent = lbl;
+            labelsRow.appendChild(sp);
+        });
+        stageCard.appendChild(labelsRow);
+
+        const desc = root.document.createElement('p');
+        desc.className = 'quiz-stage-desc';
+        desc.textContent = sa.summary;
+        stageCard.appendChild(desc);
+
+        const advice = root.document.createElement('p');
+        advice.className = 'quiz-stage-desc';
+        advice.style.fontWeight = '600';
+        advice.textContent = sa.advice;
+        stageCard.appendChild(advice);
+
+        wrap.appendChild(stageCard);
+
+        const disclaimer = root.document.createElement('p');
+        disclaimer.className = 'quiz-disclaimer';
+        disclaimer.textContent = 'Note: This is an assistive reading-comfort estimate to help tailor your tools — it is not a medical diagnosis.';
+        wrap.appendChild(disclaimer);
 
         const list = root.document.createElement('ul');
         list.className = 'quiz-summary-list';
         [
-            ['Font', vp.fontFamily],
+            ['Letter & Word Match', `${result.matchedCount} of ${result.totalChecked} matched comfortably`],
+            ['Recommended Font', vp.fontFamily],
             ['Background Tint', vp.tintOverlay],
             ['Reading Helpers', helpersText],
             ['Starter Flashcards', pairsText],
-            ['Starting View', result.targetView.charAt(0).toUpperCase() + result.targetView.slice(1)]
+            ['Best Starting Tool', result.targetView.charAt(0).toUpperCase() + result.targetView.slice(1)]
         ].forEach(([k, v]) => {
             const li = root.document.createElement('li');
             const strong = root.document.createElement('strong');
@@ -682,14 +836,36 @@
         });
         wrap.appendChild(list);
 
+        const actions = root.document.createElement('div');
+        actions.className = 'quiz-summary-actions';
+
+        const retakeBtn = root.document.createElement('button');
+        retakeBtn.type = 'button';
+        retakeBtn.className = 'quiz-secondary-btn';
+        retakeBtn.textContent = 'Retake Quiz';
+        retakeBtn.addEventListener('click', () => openQuiz({ silent: true }));
+        actions.appendChild(retakeBtn);
+
         const finishBtn = root.document.createElement('button');
         finishBtn.type = 'button';
         finishBtn.id = 'btn-quiz-apply-finish';
-        finishBtn.className = 'btn btn-primary quiz-finish-btn';
-        finishBtn.textContent = 'Apply & Open My Workspace';
-        finishBtn.addEventListener('click', () => applyAndFinish(result));
-        wrap.appendChild(finishBtn);
+        finishBtn.className = 'quiz-finish-btn';
+        if (isLandingContext()) {
+            finishBtn.textContent = 'Done — Stay on Home Page';
+            finishBtn.addEventListener('click', () => {
+                closeQuiz(false);
+                root.showToast?.('Your analysis is saved! Open the Workspace anytime.', '✓');
+            });
+        } else {
+            finishBtn.textContent = 'Save & Close';
+            finishBtn.addEventListener('click', () => {
+                closeQuiz(false);
+                root.showToast?.('Your personalized setup is saved!', '✓');
+            });
+        }
+        actions.appendChild(finishBtn);
 
+        wrap.appendChild(actions);
         body.appendChild(wrap);
         finishBtn.focus?.();
     }
@@ -740,14 +916,14 @@
         });
         root.document.addEventListener('keydown', handleKeydown);
 
-        // Auto-open for first-time users unless already completed or skipped (or ?quiz=1 forces open)
+        // Auto-open only when ?quiz=1 is set or in Workspace for first-time users (never auto-pop on Landing Page)
         let forceQuiz = false;
         try {
             const params = new URLSearchParams(root.location?.search || '');
             forceQuiz = params.get('quiz') === '1';
         } catch { /* ignore */ }
 
-        if (forceQuiz || !isQuizDismissedOrCompleted()) {
+        if (forceQuiz || (!isLandingContext() && !isQuizDismissedOrCompleted())) {
             openQuiz({ silent: true });
         }
     }

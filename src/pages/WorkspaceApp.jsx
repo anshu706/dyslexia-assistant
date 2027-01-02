@@ -23,6 +23,7 @@ const WORKSPACE_CSS = [
   '/css/styles.css',
   '/css/accessibility.css',
   '/css/animations.css',
+  '/css/quiz.css',
   '/css/ai-assistant.css',
 ];
 
